@@ -1,8 +1,7 @@
 ---
-version: '3.8'
-
 services:
   back:
+    build: .
     image: email-spy-backend
     environment:
       DJANGO_SETTINGS_MODULE: config.settings
@@ -11,7 +10,7 @@ services:
       ALLOWED_HOSTS: "*"
     command: bash -c 'python manage.py migrate && python manage.py runserver 0.0.0.0:8000'
     ports:
-      - "127.0.0.1:8000:8000"
+      - "8000:8000"
     volumes:
       - .:/home/app
     depends_on:
@@ -20,13 +19,15 @@ services:
       postgres:
         condition: service_healthy
   postgres:
-    image: timescale/timescaledb:latest-pg15
+    image: postgres:latest
+    env_file:
+      - .env
     environment:
-      POSTGRES_DB: email_spy
-      POSTGRES_USER: email_spy
-      POSTGRES_PASSWORD: ngrow
+      POSTGRES_USER: "email_spy"
+      POSTGRES_DATABASE: "email_spy"
+      POSTGRES_PASSWORD: "email_spy"
     ports:
-      - "127.0.0.1:5432:5432"
+      - "5432:5432"
     healthcheck:
       test: ["CMD", "psql", "-U", "email_spy", "-c", "SELECT 1"]
       interval: 1s
@@ -40,6 +41,7 @@ services:
     image: redis:latest
     environment:
       - REDIS_PASSWORD=123
+    command: /bin/sh -c "redis-server --requirepass 123"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 1s
@@ -50,8 +52,8 @@ services:
   # Celery scheduler for email-spy
   # ################################################################################
   celery_beat:
-    command: celery -A config:celery_app beat -l info -s /tmp/backend-celery-beat
     image: email-spy-backend
+    command: celery -A config:celery_app beat -l info -s /tmp/backend-celery-beat
     environment:
       DJANGO_SETTINGS_MODULE: config.settings
       ALLOWED_HOSTS: "*"
@@ -82,3 +84,6 @@ services:
     links:
       - postgres
       - redis
+
+networks:
+  dev:

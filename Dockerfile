@@ -12,9 +12,8 @@ RUN wget -O /tmp/chromedriver.zip https://storage.googleapis.com/chrome-for-test
 RUN unzip -j /tmp/chromedriver.zip -d /usr/local/bin/
 
 RUN groupadd -g 40000 app && useradd -u 40000 -g 40000 -m app
-USER app
 
-WORKDIR app
+WORKDIR /app
 
 COPY requirements.txt .
 COPY scripts/docker-entrypoint /usr/local/bin/
@@ -22,5 +21,6 @@ COPY scripts/docker-entrypoint /usr/local/bin/
 RUN --mount=type=cache,target=/root/.cache/pip pip install -r requirements.txt
 
 COPY --chown=app:app . .
+USER app
 
 ENTRYPOINT ["/bin/bash", "/usr/local/bin/docker-entrypoint"]

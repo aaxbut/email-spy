@@ -1,27 +1,3 @@
-# **Params**
-# - (optional) `query` -- поисковый запрос. Применяется к Starting URL, domain, company name
-# - (optional) `sort_by` -- one of: `company name, domain, seen_timestamp`. Default: `seen_timestamp`
-# - (optional) `sort_order` -- `asc, desc`
-# - (optional) `limit`
-# - (optional) `offset`
-#
-# **Response**
-# ```json
-# {[
-#   {
-#     "Starting URL":
-#     "misc_metadata":
-#     "seen_timestamp":
-#     "last_version": [
-#         {
-#           "Step Screenshot Thumbnail":
-#         },
-#         ...
-#     ],
-#     "is_unlocked": false
-#   }
-# ]}
-
 from django.db.models import Exists, OuterRef
 
 from rest_framework import permissions, response, filters

@@ -46,15 +46,15 @@ SECRET_KEY = os.getenv("secret_key", "value")
 DEBUG = os.getenv("DEBUG", "0") == "1"
 
 # Database
-# https://docs.djangoproject.com/en/3.1/ref/settings/#databases
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.getenv('DATABASE_NAME'),
-        'USER': os.getenv('DATABASE_USER'),
-        'PASSWORD': os.getenv('DATABASE_PASSWORD'),
-        'HOST': os.getenv('DATABASE_HOST'),
+        'NAME': os.getenv('DATABASE_NAME', 'email_spy'),
+        'USER': os.getenv('DATABASE_USER', 'email_spy'),
+        'PASSWORD': os.getenv('DATABASE_PASSWORD', 'email_spy'),
+        'HOST': os.getenv('DATABASE_HOST', 'postgres'),
     }
+
 }
 
 INSTALLED_APPS = [
@@ -213,7 +213,9 @@ if CSRF_TRUSTED_ORIGINS:
     CSRF_TRUSTED_ORIGINS = json.loads(CSRF_TRUSTED_ORIGINS)
 else:
     CSRF_TRUSTED_ORIGINS = [
-        "*"
+        'http://0.0.0.0:8001',
+        'http://0.0.0.0:8000',
+        'http://localhost:3000',
     ]
 
 CORS_ALLOWED_ORIGINS = CSRF_TRUSTED_ORIGINS
@@ -348,9 +350,9 @@ APPLICATION_TRIAL_DAYS = 30
 USE_CELERY = True
 
 REDIS_PASSWORD = os.getenv('REDIS_PASSWORD')
-CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL')
+CELERY_BROKER_URL = os.getenv('CELERY_BROKER_URL', 'redis://:123@redis:6379/2')
 CELERY_BROKER = CELERY_BROKER_URL
-CELERY_RESULT_BACKEND = os.getenv('CELERY_RESULT_BACKEND')
+CELERY_RESULT_BACKEND = CELERY_BROKER_URL
 
 CELERY_BACKEND_NAME = 'email-spy-back'
 CELERY_TASK_TRACK_STARTED = True

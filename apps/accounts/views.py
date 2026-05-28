@@ -145,7 +145,6 @@ class StripeWebHookView(viewsets.GenericViewSet):
     """
     def post(self, request, *args, **kwargs):
         data = request.data
-        print(f'{request.data}')
         customer_id = data.get('data', {}).get("object", {}).get('customer')
         item_type = data.get('type')
 
@@ -154,7 +153,6 @@ class StripeWebHookView(viewsets.GenericViewSet):
             if not product or not expires_at:
                 logger.error(f'Parsion Error Event :: invoice.paid : {data}')
                 return Response({}, status=status.HTTP_200_OK)
-            print(f'Product : {product} Expired at : {expires_at} type: invoice.paid')
             settings = Settings.objects.filter(customer_id=customer_id).first()
             settings.expires_at = datetime.fromtimestamp(expires_at)
             settings.save()
@@ -215,15 +213,12 @@ class StripeSubscriptionView(viewsets.GenericViewSet):
             }
             if customer:
                 obj["customer"] = customer
-            print(obj)
             checkout_session = stripe.checkout.Session.create(**obj)
         except Exception as e:
             return Response(status=status.HTTP_400_BAD_REQUEST, data={"error": f"{e}"})
-        print(f'URL :: {checkout_session.url}')
         return Response(status=status.HTTP_200_OK, data={"url": f"{checkout_session.url}"})
 
     def post(self, request, *args, **kwargs):
-        print(f'DATA :: {request.data}')
 
         return Response({}, status=status.HTTP_303_SEE_OTHER)
 

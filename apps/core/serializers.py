@@ -26,9 +26,6 @@ class UserSerializer(UserDetailsSerializer):
         return False
 
     def get_credits(self, obj):
-        print(type(obj))
-        print(f'obj: {obj.__class__}')
-        print(f'obj: {obj}')
         if not hasattr(obj, 'settings'):
             settings = Settings(user=obj)
             settings.save()

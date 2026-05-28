@@ -41,7 +41,6 @@ def check_folders(tree_path):
             with open(os.path.join(folder, 'result.json'), 'rb') as f:
                 _ = json.load(f)
                 funnels_patches.append(folder)
-                print(f'Folder: {folder}')
         except Exception:
             continue
     return funnels_patches

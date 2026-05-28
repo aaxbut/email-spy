@@ -414,4 +414,4 @@ GMAIL_API_TOKEN = ''
 try:
     GMAIL_API_TOKEN = json.loads(base64.b64decode(GMAIL_API_TOKEN_RAW.encode()))
 except Exception as e:
-    print(e, GMAIL_API_TOKEN)
+    raise

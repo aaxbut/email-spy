@@ -279,7 +279,6 @@ class TagsCampaignView(
         if getattr(self, 'swagger_fake_view', False):
             # queryset just for schema generation metadata
             return Tag.objects.none()
-        print(f'KW :: {self.kwargs}')
         qs = super().get_queryset().filter(campaigns=self.kwargs.get('campaign_pk'))
         if not qs.exists():
             return Tag.objects.none()

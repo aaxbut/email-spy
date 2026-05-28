@@ -1,8 +1,8 @@
 from django.contrib import admin
 from django.utils.safestring import mark_safe
-from apps.core.admin import admin_site
 
-from apps.emails.models import Thread, Email, EmailMetadata
+from apps.core.admin import admin_site
+from apps.emails.models import Email, EmailMetadata, Thread
 
 
 class EmailInline(admin.StackedInline):

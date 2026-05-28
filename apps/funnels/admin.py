@@ -1,11 +1,10 @@
 from django.contrib import admin
 
 from apps.core.admin import admin_site
-
 from apps.funnels.models import (
     Brand,
-    Country,
     Campaign,
+    Country,
     Domain,
     Funnel,
     Page,

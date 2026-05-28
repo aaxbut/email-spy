@@ -1,32 +1,23 @@
 import logging
-import requests
-
-from urllib.parse import urljoin
 from datetime import datetime
+from urllib.parse import urljoin
 
-from django.urls import reverse
-from django.contrib.auth import get_user_model
-
-from rest_framework import status
-from rest_framework.response import Response
-from rest_framework.views import APIView
-from rest_framework import (
-    viewsets,
-    mixins
-)
-
+import requests
+import stripe
 from allauth.socialaccount.providers.google.views import GoogleOAuth2Adapter
 from allauth.socialaccount.providers.oauth2.client import OAuth2Client
 from dj_rest_auth.registration.views import SocialLoginView
 from django.conf import settings
-from rest_framework import permissions
+from django.contrib.auth import get_user_model
+from django.urls import reverse
+from rest_framework import mixins, permissions, status, viewsets
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from apps.accounts.models import (
     Product,
     Settings,
 )
-
-import stripe
-
 from apps.accounts.serializers import ProductSerializer
 
 User = get_user_model()
@@ -113,10 +104,9 @@ def invoice_paid_parse(data: dict):
 def full_fill_complete_session(session_id):
     checkout_session = stripe.checkout.Session.retrieve(session_id, expand = ['line_items'],)
     data = checkout_session.list_line_items()
-    if checkout_session.payment_status == 'paid':
-        if len(data.get('data')) > 0:
-            price_id = data.get('data')[0].get('price').get('id')
-            return price_id
+    if checkout_session.payment_status == 'paid' and len(data.get('data')) > 0:
+        price_id = data.get('data')[0].get('price').get('id')
+        return price_id
 
 def subscription_deleted_parse(data: dict):
     line = data.get('data', {}).get('object', {}).get('items', {}).get('data', [])

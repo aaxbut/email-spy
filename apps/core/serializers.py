@@ -1,7 +1,8 @@
-from django.utils import timezone
-from rest_framework import serializers
 from dj_rest_auth.serializers import UserDetailsSerializer
 from django.contrib.auth import get_user_model
+from django.utils import timezone
+from rest_framework import serializers
+
 from apps.accounts.models import Settings
 
 User = get_user_model()
@@ -20,9 +21,8 @@ class UserSerializer(UserDetailsSerializer):
             settings = Settings(user=obj)
             settings.save()
 
-        if obj and obj.settings:
-            if obj.settings.expires_at:
-                return obj.settings.expires_at > timezone.now()
+        if obj and obj.settings and obj.settings.expires_at:
+            return obj.settings.expires_at > timezone.now()
         return False
 
     def get_credits(self, obj):
@@ -32,9 +32,8 @@ class UserSerializer(UserDetailsSerializer):
         if not hasattr(obj, 'settings'):
             settings = Settings(user=obj)
             settings.save()
-        if obj and obj.settings:
-            if obj.settings.credits:
-                return obj.settings.credits
+        if obj and obj.settings and obj.settings.credits:
+            return obj.settings.credits
         return 0
 
     class Meta:

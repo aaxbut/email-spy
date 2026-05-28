@@ -1,12 +1,12 @@
+from django.urls import include, path
 from rest_framework_nested import routers
-from django.urls import path, include
 
 from apps.funnels.views import (
     CampaignView,
     FunnelView,
-    VersionsView,
     PagesView,
-    TagsCampaignView
+    TagsCampaignView,
+    VersionsView,
 )
 
 router = routers.SimpleRouter()

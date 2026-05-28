@@ -1,13 +1,13 @@
-from uuid import uuid4
 import pathlib
+from uuid import uuid4
+
 from django.conf import settings
+from django.db import models
 from django.utils import timezone
 from django_advance_thumbnail import AdvanceThumbnailField
 
-from django.db import models
-
-from apps.core.storage import PublicAzureStorage
 from apps.core.models import UUIDModel
+from apps.core.storage import PublicAzureStorage
 
 
 def get_filename(filename):

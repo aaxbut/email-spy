@@ -1,15 +1,15 @@
+from allauth.account.models import EmailAddress
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
-from allauth.account.models import EmailAddress
-from apps.core.views import BackUploadCreativesAllView
 from django.urls import re_path
 
+from apps.core.views import BackUploadCreativesAllView
 
 User = get_user_model()
 
 class CoreAdminSite(admin.AdminSite):
-    site_header = f"EMAIL SPY"
+    site_header = "EMAIL SPY"
     def get_urls(self):
         urls = super().get_urls()
         my_urls = [

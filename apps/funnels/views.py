@@ -1,33 +1,25 @@
-from django.db.models import Exists, OuterRef
-
-from rest_framework import permissions, response, filters
 from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef, Q
 from django_filters import rest_framework as dj_filters
-from django.db.models import Q
-from rest_framework import (
-    viewsets,
-    mixins,
-    status
-)
+from rest_framework import filters, mixins, permissions, response, status, viewsets
 from rest_framework.decorators import action
 
 from apps.core.filters import MultipleSearchFilter
 from apps.core.permissions import IsStaffManager
 from apps.core.utils import upload_funnel
-
 from apps.funnels.models import (
-    Funnel,
     Campaign,
+    Funnel,
     Page,
     Tag,
 )
 from apps.funnels.serializers import (
-    FunnelFullPageSerializer,
-    CampaignSerializer,
-    VersionSerializer,
-    PageEditSerializer,
     CampaignFileUploadSerializer,
+    CampaignSerializer,
+    FunnelFullPageSerializer,
+    PageEditSerializer,
     TagSerializer,
+    VersionSerializer,
 )
 
 User = get_user_model()

@@ -1,6 +1,5 @@
 from drf_yasg import openapi
 
-
 app_id = openapi.Parameter(
     'app_id',
     openapi.IN_QUERY,

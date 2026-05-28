@@ -1,10 +1,10 @@
 from django.contrib import admin
 
-from apps.core.admin import admin_site
 from apps.accounts.models import (
-    Settings,
     Product,
+    Settings,
 )
+from apps.core.admin import admin_site
 
 
 class WalletAdmin(admin.ModelAdmin):

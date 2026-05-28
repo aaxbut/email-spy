@@ -1,15 +1,14 @@
+from allauth.account import app_settings as allauth_account_settings
+from allauth.account.adapter import get_adapter
+from allauth.account.utils import setup_user_email
+from allauth.socialaccount.models import EmailAddress
+from allauth.utils import get_username_max_length
+from django import forms
+from django.conf import settings
+from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
-from django.conf import settings
-from django import forms
-from django.contrib.auth import password_validation
-
-from allauth.account import app_settings as allauth_account_settings
-from allauth.utils import get_username_max_length
-from allauth.account.adapter import get_adapter
-from allauth.socialaccount.models import EmailAddress
-from allauth.account.utils import setup_user_email
 
 from apps.accounts.models import (
     Product,

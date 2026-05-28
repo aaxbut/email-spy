@@ -1,19 +1,18 @@
+from dj_rest_auth.views import PasswordResetConfirmView, PasswordResetView
 from django.conf import settings
 from django.conf.urls.static import static
-from django.contrib import admin
-from django.urls import path, include, re_path
+from django.urls import include, path, re_path
 from django.views.generic import RedirectView
 from drf_yasg import openapi
 from drf_yasg.views import get_schema_view
-from rest_framework import permissions
-from rest_framework import authentication
-from dj_rest_auth.views import PasswordResetConfirmView, PasswordResetView
-from apps.funnels.admin import admin_site
+from rest_framework import authentication, permissions
+
 from apps.accounts.views import (
     GoogleLogin,
     GoogleLoginCallback,
     ProfileView,
 )
+from apps.funnels.admin import admin_site
 
 SchemaView = get_schema_view(
     openapi.Info(

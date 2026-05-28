@@ -1,20 +1,20 @@
-import logging
-import zipfile
 import json
+import logging
+import os
+import zipfile
 from urllib.parse import urlparse
+
 from django.core.files import File
 
-import os
-
 from apps.funnels.models import (
-    Domain,
     Brand,
-    Country,
     Campaign,
-    Page,
+    Domain,
     Funnel,
+    Page,
     Subscription,
 )
+
 logger = logging.getLogger(__name__)
 
 def get_name_url(urls: set):
@@ -42,7 +42,7 @@ def check_folders(tree_path):
                 _ = json.load(f)
                 funnels_patches.append(folder)
                 print(f'Folder: {folder}')
-        except Exception as e:
+        except Exception:
             continue
     return funnels_patches
 

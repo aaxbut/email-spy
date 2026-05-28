@@ -1,7 +1,8 @@
-from rest_framework import filters
 import operator
 from functools import reduce
+
 from django.db import models
+from rest_framework import filters
 
 
 class MultipleSearchFilter(filters.SearchFilter):

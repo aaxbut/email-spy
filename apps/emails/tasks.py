@@ -1,20 +1,20 @@
 import base64
+import logging
 import os
 import shutil
-import logging
 from datetime import datetime
+
 import dateutil.parser
-from selenium import webdriver
-from selenium.webdriver.chrome.service import Service
 from django.conf import settings
 from django.core.files import File
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
+from selenium import webdriver
+from selenium.webdriver.chrome.service import Service
+
 from apps.core.decorators import extended_shared_task
-
-
-from apps.emails.models import Thread, Email, EmailMetadata, Label
+from apps.emails.models import Email, EmailMetadata, Label, Thread
 
 logger = logging.getLogger(__name__)
 SCOPES = ["https://www.googleapis.com/auth/gmail.readonly"]
@@ -53,7 +53,7 @@ def clear_temp_folder():
         if obj.is_file():
             try:
                 os.remove(obj.path)
-            except Exception as e:
+            except Exception:
                 pass
         if obj.is_dir():
             shutil.rmtree(obj.path)

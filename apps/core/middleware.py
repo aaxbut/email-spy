@@ -1,10 +1,11 @@
-import logging
 import json
-
+import logging
 from copy import deepcopy
+
 from django.http import JsonResponse
 from django.utils import timezone
 from rest_framework_simplejwt.authentication import JWTAuthentication
+
 from apps.devices.models import Device
 
 logger = logging.getLogger(__name__)

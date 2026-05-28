@@ -1,12 +1,6 @@
 from rest_framework import serializers
 
-from apps.funnels.models import (
-    Funnel,
-    Campaign,
-    Page,
-    Subscription,
-    Tag
-)
+from apps.funnels.models import Campaign, Funnel, Page, Subscription, Tag
 
 
 class PageShortSerializer(serializers.ModelSerializer):

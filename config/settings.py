@@ -10,20 +10,18 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.1/ref/settings/
 
 """
-import os
-import json
 import base64
+import json
+import os
 from datetime import timedelta
-from os import getenv
 from pathlib import Path
 
 from django.templatetags.static import static
 from django.urls import reverse_lazy
 from django.utils.functional import lazy
+from dotenv import load_dotenv
 
-from dotenv import dotenv_values, load_dotenv, find_dotenv
-
-from .common import *  # noqa
+from .common import *
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -417,4 +415,3 @@ try:
     GMAIL_API_TOKEN = json.loads(base64.b64decode(GMAIL_API_TOKEN_RAW.encode()))
 except Exception as e:
     print(e, GMAIL_API_TOKEN)
-    pass

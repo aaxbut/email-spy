@@ -1,0 +1,18 @@
+{% extends 'admin/base.html' %}
+
+{#{% load i18n admin_urls %}#}
+
+{% block content %}
+    <h2>Upload creatives for all applications</h2>
+    <form enctype="multipart/form-data" action="{% url 'admin:upload-campaign' %}" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Submit">
+</form>
+{% if importer_debug %}
+<pre>
+{{ importer_debug }}
+</pre>
+{% endif %}
+
+{% endblock %}

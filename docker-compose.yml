@@ -1,0 +1,84 @@
+---
+version: '3.8'
+
+services:
+  back:
+    image: email-spy-backend
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      DEBUG: "1"
+      # DEBUG_SQL: "1"
+      ALLOWED_HOSTS: "*"
+    command: bash -c 'python manage.py migrate && python manage.py runserver 0.0.0.0:8000'
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - .:/home/app
+    depends_on:
+      redis:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+  postgres:
+    image: timescale/timescaledb:latest-pg15
+    environment:
+      POSTGRES_DB: email_spy
+      POSTGRES_USER: email_spy
+      POSTGRES_PASSWORD: ngrow
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD", "psql", "-U", "email_spy", "-c", "SELECT 1"]
+      interval: 1s
+      timeout: 1s
+      retries: 60
+
+  # ################################################################################
+  # Caching
+  # ################################################################################
+  redis:
+    image: redis:latest
+    environment:
+      - REDIS_PASSWORD=123
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+
+  # ################################################################################
+  # Celery scheduler for email-spy
+  # ################################################################################
+  celery_beat:
+    command: celery -A config:celery_app beat -l info -s /tmp/backend-celery-beat
+    image: email-spy-backend
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      ALLOWED_HOSTS: "*"
+      DEBUG: "1"
+    volumes:
+      - .:/app
+    depends_on:
+      - celery_worker
+      - postgres
+      - redis
+    links:
+      - postgres
+      - redis
+
+  # ################################################################################
+  # Celery worker running async tasks for email-spy
+  # ################################################################################
+  celery_worker:
+    image: email-spy-backend
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      ALLOWED_HOSTS: "*"
+      DEBUG: "1"
+    command: celery --app config:celery_app worker --loglevel=INFO
+    depends_on:
+      - postgres
+      - redis
+    links:
+      - postgres
+      - redis

@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: email-spy-postgres-volume
+  namespace: stage
+  labels:
+    type: local
+    app: email-spy-postgres
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 5Gi
+  accessModes:
+    - ReadWriteMany
+  hostPath:
+    path: /data/postgresql
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: email-spy-postgres-volume-claim
+  namespace: stage
+  labels:
+    app: email-spy-postgres
+spec:
+  storageClassName: manual
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 5Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-spy-postgres
+  namespace: stage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-spy-postgres
+  template:
+    metadata:
+      labels:
+        app: email-spy-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: 'postgres:14'
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5432
+          envFrom:
+            - configMapRef:
+                name: email-spy-postgres-secret
+          volumeMounts:
+            - mountPath: /var/lib/postgresql/data
+              name: postgresdata
+      volumes:
+        - name: postgresdata
+          persistentVolumeClaim:
+            claimName: email-spy-postgres-volume-claim
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: email-spy-postgres
+  namespace: stage
+  labels:
+    app: email-spy-postgres
+spec:
+  type: NodePort
+  ports:
+    - port: 5432
+  selector:
+    app: email-spy-postgres

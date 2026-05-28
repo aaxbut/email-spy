@@ -1,0 +1,7 @@
+*
+!/apps
+!/config
+!/scripts
+!manage.py
+!requirements.txt
+!.flake8

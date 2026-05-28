@@ -1,0 +1,40 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: email-spy-env
+  namespace: stage
+data:
+  ALLOWED_HOSTS: "*"
+  DEBUG: "1"
+  USE_CELERY: "True"
+  DATABASE_HOST: ""
+  DATABASE_NAME: ""
+  DATABASE_PASSWORD: ""
+  DATABASE_USER: ""
+  AZURE_ACCOUNT_KEY: ""
+  AZURE_ACCOUNT_NAME: ""
+  AZURE_ACCOUNT_CONTAINER: ""
+  GOOGLE_CLIENT_ID: ""
+  GOOGLE_CLIENT_SECRET: ""
+  GOOGLE_OAUTH_CALLBACK_URL: ""
+  GOOGLE_OAUTH_BACKEND_CALLBACK_URL: ""
+  CELERY_BROKER_URL: ""
+  CELERY_RESULT_BACKEND: ""
+  GMAIL_API_TOKEN: ""
+  STRIPE_PUBLIC_KEY: ""
+  STRIPE_SECRET_KEY: ""
+  STRIPE_SUCCESS_URL: "https://spy.stage.host.ai/payment-success"
+  STRIPE_CANCEL_URL: "https://spy.stage.host.ngrow.ai/cancel"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: email-spy-postgres-secret
+  namespace: stage
+  labels:
+    app: postgres
+data:
+  POSTGRES_DB: ""
+  POSTGRES_USER: ""
+  POSTGRES_PASSWORD: ""

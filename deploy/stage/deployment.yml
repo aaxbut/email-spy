@@ -1,0 +1,211 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-spy-backend
+  namespace: stage
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-spy-backend
+  template:
+    metadata:
+      labels:
+        app: email-spy-backend
+    spec:
+      nodeSelector:
+        agentpool: services01
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - email-spy-backend
+            topologyKey: "kubernetes.io/hostname"
+      containers:
+      - args: ["python", "manage.py", "runserver", "0.0.0.0:8000"]
+        image: host.azurecr.io/email-spy-backend:{{tag}}
+        envFrom:
+          - configMapRef:
+              name: email-spy-env
+              optional: false
+        env:
+        - name: "CSRF_TRUSTED_ORIGINS"
+          value: '["https://email-spy.stage.host.ai", "https://email-spy.stage.host.ngrow.ai"]'
+        - name: "CORS_ALLOW_ALL_ORIGINS"
+          value: "true"
+        imagePullPolicy: IfNotPresent
+        name: email-spy-backend
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 64Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: email-spy-backend
+  namespace: stage
+spec:
+  type: ClusterIP
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8000
+  selector:
+    app: email-spy-backend
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: test-api.email-spy-backend.com
+  namespace: stage
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    nginx.ingress.kubernetes.io/proxy-body-size: 300m
+    nginx.ingress.kubernetes.io/proxy-connect-timeout: "5000"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "5000"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "5000"
+spec:
+  tls:
+  - hosts:
+    - "*.az-eu-north-stage.ngrow.ai"
+    secretName: eu-north-stage-wildcard
+  ingressClassName: nginx
+  rules:
+  - host: email-spy.az-eu-north-stage.ngrow.ai
+    http:
+      paths:
+      - path: /
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: email-spy-backend
+            port:
+              number: 80
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-spy-celery-beat
+  namespace: stage
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-spy-celery-beat
+  template:
+    metadata:
+      labels:
+        app: email-spy-celery-beat
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - email-spy-celery-beat
+            topologyKey: "kubernetes.io/hostname"
+      containers:
+      - args: ["python", "-m", "celery", "-A", "config.celery:app", "beat", "-l", "info", "-s", "/tmp/email-spy-celerybeat-schedule"]
+        image: eunorthngrow.azurecr.io/email-spy-backend:{{tag}}
+        envFrom:
+          - configMapRef:
+              name: email-spy-env
+              optional: false
+        imagePullPolicy: IfNotPresent
+        name: email-spy-celery-beat
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 250m
+            memory: 64Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: email-spy-celery-worker
+  namespace: stage
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  selector:
+    matchLabels:
+      app: email-spy-celery-worker
+  template:
+    metadata:
+      labels:
+        app: email-spy-celery-worker
+    spec:
+      affinity:
+        podAntiAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchExpressions:
+              - key: app
+                operator: In
+                values:
+                - email-spy-celery-worker
+            topologyKey: "kubernetes.io/hostname"
+      containers:
+      - args: ["python", "-m", "celery", "-A", "config.celery:app", "worker", "-l", "info"]
+#      - args: ["sleep", "infinity"]
+        image: eunorthngrow.azurecr.io/email-spy-backend:{{tag}}
+        envFrom:
+          - configMapRef:
+              name: email-spy-env
+              optional: false
+        imagePullPolicy: IfNotPresent
+        name: email-spy-celery-worker
+        ports:
+        - containerPort: 8000
+          protocol: TCP
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1024Mi
+          requests:
+            cpu: 500m
+            memory: 512Mi
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30

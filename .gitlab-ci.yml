@@ -1,0 +1,85 @@
+stages:
+  - build
+  - test
+  - push
+  - deploy
+
+
+variables:
+  COMPOSE_PROJECT_NAME: $CI_JOB_ID
+  COMPOSE_DOCKER_CLI_BUILD: 1
+
+
+build_az_eu_north:
+  stage: build
+  tags:
+    - az-eu-north-common
+  before_script:
+    - docker login eunorthngrow.azurecr.io -u $AZ_EU_NORTH_SERVICE_PRINCIPAL_ID -p $AZ_EU_NORTH_SERVICE_PRINCIPAL_PASSWORD
+  script:
+    - |
+      cat <<EOF> pip.conf
+      [global]
+      index-url = https://nexus.host.ai/repository/pypi-all/simple
+      EOF
+    - |
+      cat <<EOF>> commit
+      [default]
+      hash = $CI_COMMIT_SHORT_SHA
+      EOF
+    - docker buildx build --no-cache -t email-spy-backend:$CI_COMMIT_SHORT_SHA .
+
+include:
+  project: ngrow/ci
+  file: python.yml
+  tags: [az-eu-north-common]
+
+test_az_eu_north:
+  stage: test
+  tags:
+    - az-eu-north-common
+  before_script:
+    - docker login host.azurecr.io -u $AZ_EU_NORTH_SERVICE_PRINCIPAL_ID -p $AZ_EU_NORTH_SERVICE_PRINCIPAL_PASSWORD
+  script:
+    - docker-compose up -d postgres
+    - docker-compose run back python manage.py test -v3
+      apps/emails/tests
+  after_script:
+    - docker-compose down
+
+push_az_eu_north:
+  stage: push
+  tags:
+    - az-eu-north-common
+  before_script:
+    - docker login eunorthngrow.azurecr.io -u $AZ_EU_NORTH_SERVICE_PRINCIPAL_ID -p $AZ_EU_NORTH_SERVICE_PRINCIPAL_PASSWORD
+  script:
+    - docker tag email-spy-backend:$CI_COMMIT_SHORT_SHA eunorthngrow.azurecr.io/email-spy-backend:$CI_COMMIT_SHORT_SHA
+    - docker push host.azurecr.io/email-spy-backend:$CI_COMMIT_SHORT_SHA
+
+deploy-stage-az-eu-north:
+  stage: deploy
+  tags:
+    - az-eu-north-common
+  script:
+    - sed -i "s/{{tag}}/$CI_COMMIT_SHORT_SHA/g" deploy/stage/*
+    - kubectl apply --filename deploy/stage/
+  environment:
+    name: stage-az-eu-north
+    url: http://email-spy-backend.stage.host.ngrow.ai
+  when: manual
+
+deploy-prod-az-eu-north:
+  stage: deploy
+  tags:
+    - az-eu-north-common
+  script:
+    - sed -i "s/{{tag}}/$CI_COMMIT_SHORT_SHA/g" deploy/prod/*
+    - kubectl apply --filename deploy/prod/
+  environment:
+    name: stage-az-eu-north
+    url: http://email-spy-backend.host.ngrow.ai
+  when: manual
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"
+

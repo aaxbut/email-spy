@@ -1,0 +1,25 @@
+12c12
+<     image: email-spy-backend
+---
+>     image: email-spy-backend:$CI_COMMIT_SHORT_SHA
+21,24d20
+<     ports:
+<       - "127.0.0.1:8000:8000"
+<     volumes:
+<       - .:/app
+40c36
+<     image: email-spy-backend
+---
+>     image: email-spy-backend:$CI_COMMIT_SHORT_SHA
+49,50d44
+<     ports:
+<       - "127.0.0.1:8001:8001"
+56,57d49
+<     volumes:
+<       - .:/app
+74,75d65
+<     ports:
+<       - "5432:5432"
+86,87d75
+<     ports:
+<       - "127.0.0.1:8200:8200"
